@@ -3,3 +3,7 @@ made_at,goal,for_time,guess,baseline,actual
 2026-11-26T22:00,temp_tomorrow,2026-11-27T22:00,51.28,48.1,
 2026-11-26T22:00,gust_next_3h,2026-11-27T01:00,3.3,9.2,
 2026-11-26T22:00,rain_next_6h,2026-11-27T04:00,False,False,
+2026-11-26T22:00,temp_next_hour,2026-11-26T23:00,46.23,48.1,
+2026-11-26T22:00,temp_tomorrow,2026-11-27T22:00,51.28,48.1,
+2026-11-26T22:00,gust_next_3h,2026-11-27T01:00,3.3,9.2,
+2026-11-26T22:00,rain_next_6h,2026-11-27T04:00,False,False,

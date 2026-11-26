@@ -17,7 +17,7 @@ Now: **48°F**, wind 3 mph, gusts 7 mph, clouds 2%. History: 8,783 hours.
 
 | Goal | Robot says | Dumb guess | Robot, last 7 days | Dumb guess, last 7 days | Winning? |
 |---|---|---|---|---|---|
-| Temperature in 1 hour (°F) | **-268852934.0** | 48.1 | off by 302037287.2 | off by 1.4 | 🪨 not yet |
+| Temperature in 1 hour (°F) | **46.2** | 48.1 | off by 0.9 | off by 1.4 | 🤖 yes |
 | Temperature this time tomorrow (°F) | **51.3** | 48.1 | off by 6.5 | off by 6.3 | 🪨 not yet |
 | Strongest wind gust in next 3 hours (mph) | **3.3** | 9.2 | off by 2.3 | off by 2.8 | 🤖 yes |
 | Any rain/snow in next 6 hours? | **no** | no | 92% right | 93% right | 🪨 not yet |
