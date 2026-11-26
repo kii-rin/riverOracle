@@ -69,7 +69,7 @@ def test_backfill_then_hourly(tmp_path, monkeypatch):
     readme = open(tmp_path / "README.md").read()
     assert "Recent checked forecasts" in readme and "Waiting" not in readme
     results = open(tmp_path / "RESULTS.md").read()
-    assert "Avg miss" in results and "xychart-beta" in results
+    assert "Guessed" in results and "xychart-beta" in results and "dumb" not in results.lower()
     preds = open(run.PRED).read()
     assert "temp_next_hour" in preds
 

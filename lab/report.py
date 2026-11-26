@@ -104,44 +104,51 @@ def _chart(g, ps, tz):
 
 
 def write_results(root, cfg, goals, log, states, rows):
-    """RESULTS.md: compact forecast page."""
+    """RESULTS.md: compact page. What the robot guesses, and its guesses vs real."""
     tz = ZoneInfo(cfg["location"].get("timezone", "UTC"))
     loc = lambda t: parse(t).astimezone(tz)
+    yes = lambda v: v in (True, "True")
+    label = lambda g, t: (f"{_pick(ICONS, g.target, '📍')} {g.cfg.get('short', g.what)} "
+                          + ("by " if g.how != "at" else "")
+                          + loc(t).strftime("%a %-I%p" if g.h >= 12 else "%-I%p"))
+    miss = lambda g, p: ("✅" if yes(p["guess"]) == yes(p["actual"]) else "❌") if g.yes_no \
+        else f"{abs(float(p['guess']) - float(p['actual'])):.1f}"
+    checked = {g.name: [p for p in log if p["goal"] == g.name and p["actual"] != ""][-24:]
+               for g in goals}
     now = rows[-1]
     out = [f"# 🌾 {cfg['location']['name']} · {loc(now['time']).strftime('%a %-I %p')} · "
            f"{now['temperature_2m']:.0f}°F", "",
-           "| Forecast | Expected | Avg miss (robot / dumb) |", "|---|---|---|"]
-    checked = {g.name: [p for p in log if p["goal"] == g.name and p["actual"] != ""][-24:]
-               for g in goals}
+           "**🔮 Robot's guesses**", "", "| | Guess |", "|---|---|"]
     for g in goals:
         f = states[g.name].get("forecast")
-        if not f:
-            continue
-        end = loc(f["made_at"]) + timedelta(hours=g.h)
-        when = ("by " if g.how != "at" else "") + end.strftime("%a %-I%p" if g.h >= 12 else "%-I%p")
-        ps, score = checked[g.name], "—"
-        if ps and g.yes_no:
-            hit = lambda k: sum((p[k] in (True, "True")) == (p["actual"] in (True, "True")) for p in ps)
-            r, d = hit("guess"), hit("baseline")
-            score = f"{r}/{len(ps)} / {d}/{len(ps)} right " + ("🤝" if r == d else "🤖" if r > d else "🪨")
-        elif ps:
-            off = lambda k: sum(abs(float(p[k]) - float(p["actual"])) for p in ps) / len(ps)
-            r, d = off("guess"), off("baseline")
-            score = f"{r:.1f} / {d:.1f} " + ("🤖" if r < d else "🪨")
-        name = g.cfg.get("short", g.what)
-        out.append(f"| {_pick(ICONS, g.target, '📍')} {name} {when} | **{_val(g, f['guess'])}** | {score} |")
-    out += ["", "<sub>Avg miss over the last 24 checks. Dumb = \"same as now\". "
-            "🤖 robot wins · 🪨 dumb wins · 🤝 tie</sub>", ""]
+        if f:
+            end = (parse(f["made_at"]) + timedelta(hours=g.h)).strftime("%Y-%m-%dT%H:%M")
+            out.append(f"| {label(g, end)} | **{_val(g, f['guess'])}** |")
 
-    # one chart + a few rows for the first number goal (the 1-hour temperature)
+    out += ["", "**✅ Latest guesses vs real**", "", "| | Guessed | Real | Miss |", "|---|---|---|---|"]
+    avg = []
+    for g in goals:
+        ps = checked[g.name]
+        if not ps:
+            continue
+        p = ps[-1]
+        out.append(f"| {label(g, p['for_time'])} | {_val(g, p['guess'])} | **{_val(g, p['actual'])}** | {miss(g, p)} |")
+        if g.yes_no:
+            avg.append(f"{g.cfg.get('short', g.name)} {sum(yes(p['guess']) == yes(p['actual']) for p in ps)}/{len(ps)} right")
+        else:
+            m = sum(abs(float(p["guess"]) - float(p["actual"])) for p in ps) / len(ps)
+            avg.append(f"{g.cfg.get('short', g.name)} {g.h}h ahead: off {m:.1f}{_pick(UNITS, g.target)}")
+    if avg:
+        out += ["", "<sub>Last 24 guesses: " + " · ".join(avg) + "</sub>"]
+
     g = next((g for g in goals if not g.yes_no and checked[g.name]), None)
     if g:
         ps = checked[g.name]
-        out += [f"**{g.cfg.get('short', g.what)}: 🔵 expected vs 🟠 real**", ""]
+        out += ["", f"**🌡️ {g.cfg.get('short', g.what)} each hour: 🔵 guessed vs 🟠 real**", ""]
         out += _chart(g, ps, tz)[:-2] + [""]
-        out += ["| Time | Expected | Real | Miss |", "|---|---|---|---|"]
+        out += ["| Time | Guessed | Real | Miss |", "|---|---|---|---|"]
         for p in reversed(ps[-6:]):
             out.append(f"| {loc(p['for_time']).strftime('%-I %p')} | {_val(g, p['guess'])} | "
-                       f"**{_val(g, p['actual'])}** | {abs(float(p['guess']) - float(p['actual'])):.1f} |")
+                       f"**{_val(g, p['actual'])}** | {miss(g, p)} |")
     with open(os.path.join(root, "RESULTS.md"), "w") as fh:
         fh.write("\n".join(out) + "\n")
