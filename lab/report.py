@@ -104,62 +104,44 @@ def _chart(g, ps, tz):
 
 
 def write_results(root, cfg, goals, log, states, rows):
-    """RESULTS.md: a simple forecast page. What it expects, and how it did."""
+    """RESULTS.md: compact forecast page."""
     tz = ZoneInfo(cfg["location"].get("timezone", "UTC"))
-    hour = lambda t: parse(t).astimezone(tz).strftime("%-I %p")
-    day_hour = lambda t: parse(t).astimezone(tz).strftime("%a %-I %p")
+    loc = lambda t: parse(t).astimezone(tz)
     now = rows[-1]
-    out = [f"# 🌾 {cfg['location']['name']} — RiverOracle forecast", "",
-           f"_Updated {parse(now['time']).astimezone(tz).strftime('%A %b %-d, %-I %p')} · "
-           f"learns from every hour · right now {now['temperature_2m']:.0f}°F, "
-           f"wind {now['wind_speed_10m']:.0f} mph_", "",
-           "## 🔮 What it expects", "",
-           "| | Expected | Time |", "|---|---|---|"]
+    out = [f"# 🌾 {cfg['location']['name']} · {loc(now['time']).strftime('%a %-I %p')} · "
+           f"{now['temperature_2m']:.0f}°F", "",
+           "| Forecast | Expected | Avg miss (robot / dumb) |", "|---|---|---|"]
+    checked = {g.name: [p for p in log if p["goal"] == g.name and p["actual"] != ""][-24:]
+               for g in goals}
     for g in goals:
         f = states[g.name].get("forecast")
         if not f:
             continue
-        end = parse(f["made_at"]) + timedelta(hours=g.h)
-        when = ("by " if g.how != "at" else "") + end.astimezone(tz).strftime(
-            "%a %-I %p" if g.h >= 12 else "%-I %p")
-        out.append(f"| {_pick(ICONS, g.target, '📍')} {g.what} | **{_val(g, f['guess'])}** | {when} |")
-
-    checked = {g.name: [p for p in log if p["goal"] == g.name and p["actual"] != ""] for g in goals}
-    out += ["", "## ✅ How close it's been (last 24 forecasts)", ""]
-    for g in goals:
-        ps = checked[g.name][-24:]
-        if not ps:
-            continue
-        if g.yes_no:
+        end = loc(f["made_at"]) + timedelta(hours=g.h)
+        when = ("by " if g.how != "at" else "") + end.strftime("%a %-I%p" if g.h >= 12 else "%-I%p")
+        ps, score = checked[g.name], "—"
+        if ps and g.yes_no:
             hit = lambda k: sum((p[k] in (True, "True")) == (p["actual"] in (True, "True")) for p in ps)
             r, d = hit("guess"), hit("baseline")
-            line = f"right **{r} of {len(ps)}** times (dumb guess: {d})"
-            won = None if r == d else r > d
-        else:
+            score = f"{r}/{len(ps)} / {d}/{len(ps)} right " + ("🤝" if r == d else "🤖" if r > d else "🪨")
+        elif ps:
             off = lambda k: sum(abs(float(p[k]) - float(p["actual"])) for p in ps) / len(ps)
             r, d = off("guess"), off("baseline")
-            u = _pick(UNITS, g.target)
-            line = f"off by **{r:.1f}{u}** on average (dumb \"same as now\" guess: {d:.1f}{u})"
-            won = r < d
-        out.append(f"- {_pick(ICONS, g.target, '📍')} **{g.what}**: {line} {'🤝' if won is None else '🤖' if won else '🪨'}")
-    out += ["", "_🤖 = beating the dumb guess, 🪨 = not yet, 🤝 = tie_", ""]
+            score = f"{r:.1f} / {d:.1f} " + ("🤖" if r < d else "🪨")
+        name = g.cfg.get("short", g.what)
+        out.append(f"| {_pick(ICONS, g.target, '📍')} {name} {when} | **{_val(g, f['guess'])}** | {score} |")
+    out += ["", "<sub>Avg miss over the last 24 checks. Dumb = \"same as now\". "
+            "🤖 robot wins · 🪨 dumb wins · 🤝 tie</sub>", ""]
 
-    for g in goals:
+    # one chart + a few rows for the first number goal (the 1-hour temperature)
+    g = next((g for g in goals if not g.yes_no and checked[g.name]), None)
+    if g:
         ps = checked[g.name]
-        if not ps:
-            continue
-        out += [f"## {_pick(ICONS, g.target, '📍')} {g.what}", ""]
-        if not g.yes_no:
-            out += _chart(g, ps, tz)
-        out += ["| Time | Expected | Real | |", "|---|---|---|---|"]
-        for p in reversed(ps[-12:]):
-            if g.yes_no:
-                ok = (p["guess"] in (True, "True")) == (p["actual"] in (True, "True"))
-                mark = "✅" if ok else "❌"
-            else:
-                mark = f"off {abs(float(p['guess']) - float(p['actual'])):.1f}"
-            out.append(f"| {day_hour(p['for_time'])} | {_val(g, p['guess'])} | "
-                       f"**{_val(g, p['actual'])}** | {mark} |")
-        out.append("")
+        out += [f"**{g.cfg.get('short', g.what)}: 🔵 expected vs 🟠 real**", ""]
+        out += _chart(g, ps, tz)[:-2] + [""]
+        out += ["| Time | Expected | Real | Miss |", "|---|---|---|---|"]
+        for p in reversed(ps[-6:]):
+            out.append(f"| {loc(p['for_time']).strftime('%-I %p')} | {_val(g, p['guess'])} | "
+                       f"**{_val(g, p['actual'])}** | {abs(float(p['guess']) - float(p['actual'])):.1f} |")
     with open(os.path.join(root, "RESULTS.md"), "w") as fh:
         fh.write("\n".join(out) + "\n")

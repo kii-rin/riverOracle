@@ -10,6 +10,7 @@
 #                sum = the total over the next hours_ahead hours
 #   above        optional: turns it into a yes/no question ("will it be above X?")
 #   model        linear | tree | forest
+#   short        optional short label for RESULTS.md
 #
 # Each goal is compared to a "dumb" baseline: for numbers, "same as now"
 # (or same as the last hours_ahead hours); for yes/no, "same as the last
@@ -23,6 +24,7 @@ location:
 
 goals:
   - name: temp_next_hour
+    short: Temp
     what: Temperature in 1 hour (°F)
     target: temperature_2m
     hours_ahead: 1
@@ -30,6 +32,7 @@ goals:
     model: linear
 
   - name: temp_tomorrow
+    short: Temp
     what: Temperature this time tomorrow (°F)
     target: temperature_2m
     hours_ahead: 24
@@ -37,6 +40,7 @@ goals:
     model: forest
 
   - name: gust_next_3h
+    short: Top gust
     what: Strongest wind gust in next 3 hours (mph)
     target: wind_gusts_10m
     hours_ahead: 3
@@ -44,6 +48,7 @@ goals:
     model: tree
 
   - name: rain_next_6h
+    short: Rain/snow
     what: Any rain/snow in next 6 hours?
     target: precipitation
     hours_ahead: 6
