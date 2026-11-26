@@ -125,30 +125,28 @@ def write_results(root, cfg, goals, log, states, rows):
             end = (parse(f["made_at"]) + timedelta(hours=g.h)).strftime("%Y-%m-%dT%H:%M")
             out.append(f"| {label(g, end)} | **{_val(g, f['guess'])}** |")
 
-    out += ["", "**✅ Latest guesses vs real**", "", "| | Guessed | Real | Miss |", "|---|---|---|---|"]
+    out += ["", "**✅ Latest guesses vs real**", "", "| | Guessed | Real |", "|---|---|---|"]
     avg = []
     for g in goals:
         ps = checked[g.name]
         if not ps:
             continue
         p = ps[-1]
-        out.append(f"| {label(g, p['for_time'])} | {_val(g, p['guess'])} | **{_val(g, p['actual'])}** | {miss(g, p)} |")
+        out.append(f"| {label(g, p['for_time'])} | {_val(g, p['guess'])} | **{_val(g, p['actual'])}** |")
         if g.yes_no:
             avg.append(f"{g.cfg.get('short', g.name)} {sum(yes(p['guess']) == yes(p['actual']) for p in ps)}/{len(ps)} right")
         else:
             m = sum(abs(float(p["guess"]) - float(p["actual"])) for p in ps) / len(ps)
             avg.append(f"{g.cfg.get('short', g.name)} {g.h}h ahead: off {m:.1f}{_pick(UNITS, g.target)}")
-    if avg:
-        out += ["", "<sub>Last 24 guesses: " + " · ".join(avg) + "</sub>"]
 
     g = next((g for g in goals if not g.yes_no and checked[g.name]), None)
     if g:
         ps = checked[g.name]
         out += ["", f"**🌡️ {g.cfg.get('short', g.what)} each hour: 🔵 guessed vs 🟠 real**", ""]
         out += _chart(g, ps, tz)[:-2] + [""]
-        out += ["| Time | Guessed | Real | Miss |", "|---|---|---|---|"]
+        out += ["| Time | Guessed | Real |", "|---|---|---|"]
         for p in reversed(ps[-6:]):
             out.append(f"| {loc(p['for_time']).strftime('%-I %p')} | {_val(g, p['guess'])} | "
-                       f"**{_val(g, p['actual'])}** | {miss(g, p)} |")
+                       f"**{_val(g, p['actual'])}** |")
     with open(os.path.join(root, "RESULTS.md"), "w") as fh:
         fh.write("\n".join(out) + "\n")
