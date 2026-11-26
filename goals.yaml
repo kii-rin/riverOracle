@@ -1,0 +1,52 @@
+# What the robot is trying to learn.
+#
+# Add a goal = add a block below. Next run it trains itself on all the stored
+# history first, then keeps learning every hour.
+#
+#   target       a weather column (see COLUMNS in lab/weather.py)
+#   hours_ahead  how far into the future to predict
+#   agg          at  = the value exactly hours_ahead from now
+#                max = the highest value in the next hours_ahead hours
+#                sum = the total over the next hours_ahead hours
+#   above        optional: turns it into a yes/no question ("will it be above X?")
+#   model        linear | tree | forest
+#
+# Each goal is compared to a "dumb" baseline: for numbers, "same as now"
+# (or same as the last hours_ahead hours); for yes/no, "same as the last
+# hours_ahead hours". Beating it is the whole game.
+
+location:
+  name: Gorham, KS
+  latitude: 38.8806
+  longitude: -99.0215
+  timezone: America/Chicago
+
+goals:
+  - name: temp_next_hour
+    what: Temperature in 1 hour (°F)
+    target: temperature_2m
+    hours_ahead: 1
+    agg: at
+    model: linear
+
+  - name: temp_tomorrow
+    what: Temperature this time tomorrow (°F)
+    target: temperature_2m
+    hours_ahead: 24
+    agg: at
+    model: forest
+
+  - name: gust_next_3h
+    what: Strongest wind gust in next 3 hours (mph)
+    target: wind_gusts_10m
+    hours_ahead: 3
+    agg: max
+    model: tree
+
+  - name: rain_next_6h
+    what: Any rain/snow in next 6 hours?
+    target: precipitation
+    hours_ahead: 6
+    agg: sum
+    above: 0.01
+    model: forest
