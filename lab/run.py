@@ -41,7 +41,14 @@ def save_state(goal, st):
     os.replace(tmp, os.path.join(STATE, f"{goal.name}.pkl"))
 
 
-def update_predictions(goals, rows, fresh, now):
+def _entry(g, made, guess, base, actual=""):
+    r = (lambda v: v) if g.yes_no else (lambda v: round(v, 2))
+    return {"made_at": made, "goal": g.name, "guess": r(guess), "baseline": r(base),
+            "for_time": weather.fmt(weather.parse(made) + timedelta(hours=g.h)),
+            "actual": actual if actual == "" else r(actual)}
+
+
+def update_predictions(goals, rows, fresh, scored, now):
     log = []
     if os.path.exists(PRED):
         with open(PRED, newline="") as f:
@@ -52,7 +59,10 @@ def update_predictions(goals, rows, fresh, now):
         g, i = by_name.get(p["goal"]), index.get(p["made_at"])
         if p["actual"] == "" and g and i is not None and i + g.h < len(rows):
             p["actual"] = g.actual(rows, i)
+    have = {(p["goal"], p["made_at"]) for p in log}
+    log += [p for p in scored if (p["goal"], p["made_at"]) not in have]
     log += fresh
+    log.sort(key=lambda p: (p["made_at"], p["goal"]))
     cutoff = weather.fmt(now - timedelta(days=30))
     log = [p for p in log if p["made_at"] >= cutoff]
     with open(PRED, "w", newline="") as f:
@@ -86,25 +96,25 @@ def main(now=None, get=None):
         return 0
 
     index = {r["time"]: i for i, r in enumerate(rows)}
-    fresh = []
+    fresh, scored = [], []
+    cutoff = weather.fmt(now - timedelta(days=30))
     for g in goals:
         st = load_state(g)
         first = HISTORY if st["last"] is None else index[st["last"]] + 1
         n = 0
         for i in range(max(first, HISTORY), len(rows) - g.h):
-            g.learn(st, rows, i)
+            guess, base, y = g.learn(st, rows, i)
             n += 1
+            if rows[i]["time"] >= cutoff:  # keep a record of recent tested guesses
+                scored.append(_entry(g, rows[i]["time"], guess, base, y))
         guess, base = g.forecast(st, rows)
         st["forecast"] = {"made_at": rows[-1]["time"], "guess": guess, "baseline": base}
         save_state(g, st)
-        made = rows[-1]["time"]
-        fresh.append({"made_at": made, "goal": g.name, "baseline": base if g.yes_no else round(base, 2), "actual": "",
-                      "for_time": weather.fmt(weather.parse(made) + timedelta(hours=g.h)),
-                      "guess": round(guess, 2) if not g.yes_no else guess})
+        fresh.append(_entry(g, rows[-1]["time"], guess, base))
         print(f"{g.name}: learned {n} new examples ({st['learned']} total) -> forecast {guess}")
-    log = update_predictions(goals, rows, fresh, now)
+    log = update_predictions(goals, rows, fresh, scored, now)
     write_report(ROOT, cfg, goals, {g.name: load_state(g) for g in goals}, rows, log)
-    write_results(ROOT, cfg, goals, log)
+    write_results(ROOT, cfg, goals, log, {g.name: load_state(g) for g in goals}, rows)
     return 0
 
 

@@ -8,6 +8,7 @@ from .weather import parse
 
 HISTORY = 24  # hours of past data the features look at
 WEEK = 24 * 7
+VERSION = 2  # bump to make every goal retrain from scratch
 
 
 def features(rows, i, tz):
@@ -94,7 +95,7 @@ class Goal:
 
     def model_id(self):
         """Changes whenever the goal or its model settings change -> retrain."""
-        return repr(self.new_model()) + repr(sorted(self.cfg.items()))
+        return f"v{VERSION}" + repr(self.new_model()) + repr(sorted(self.cfg.items()))
 
     def predict(self, state, x, base):
         p = state["model"].predict_one(x)
@@ -113,7 +114,7 @@ class Goal:
         state["model"].learn_one(x, y if self.yes_no else y - base)
         state["learned"] += 1
         state["last"] = rows[i]["time"]
-        return guess
+        return guess, base, y
 
     def forecast(self, state, rows):
         i = len(rows) - 1
