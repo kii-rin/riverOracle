@@ -11,14 +11,12 @@
 
 **✅ Latest guesses vs real**
 
-| | Guessed | Real | Miss |
-|---|---|---|---|
-| 🌡️ Temp 4PM | 48°F | **48°F** | 0.3 |
-| 🌡️ Temp Thu 4PM | 42°F | **48°F** | 5.6 |
-| 💨 Top gust by 4PM | 11 mph | **9 mph** | 2.0 |
-| 🌧️ Rain/snow by 4PM | No | **No** | ✅ |
-
-<sub>Last 24 guesses: Temp 1h ahead: off 1.0°F · Temp 24h ahead: off 5.3°F · Top gust 3h ahead: off 2.6 mph · Rain/snow 24/24 right</sub>
+| | Guessed | Real |
+|---|---|---|
+| 🌡️ Temp 4PM | 48°F | **48°F** |
+| 🌡️ Temp Thu 4PM | 42°F | **48°F** |
+| 💨 Top gust by 4PM | 11 mph | **9 mph** |
+| 🌧️ Rain/snow by 4PM | No | **No** |
 
 **🌡️ Temp each hour: 🔵 guessed vs 🟠 real**
 
@@ -36,11 +34,11 @@ xychart-beta
   line [36.1, 34.5, 31.9, 29.6, 28.5, 26.7, 25.1, 24.0, 23.5, 22.4, 22.1, 21.2, 20.6, 20.3, 20.3, 19.7, 25.8, 33.5, 40.1, 44.8, 46.7, 47.6, 48.6, 48.1]
 ```
 
-| Time | Guessed | Real | Miss |
-|---|---|---|---|
-| 4 PM | 48°F | **48°F** | 0.3 |
-| 3 PM | 47°F | **49°F** | 1.6 |
-| 2 PM | 47°F | **48°F** | 0.6 |
-| 1 PM | 48°F | **47°F** | 1.1 |
-| 12 PM | 45°F | **45°F** | 0.2 |
-| 11 AM | 39°F | **40°F** | 1.1 |
+| Time | Guessed | Real |
+|---|---|---|
+| 4 PM | 48°F | **48°F** |
+| 3 PM | 47°F | **49°F** |
+| 2 PM | 47°F | **48°F** |
+| 1 PM | 48°F | **47°F** |
+| 12 PM | 45°F | **45°F** |
+| 11 AM | 39°F | **40°F** |
