@@ -2,7 +2,7 @@
 import math
 from zoneinfo import ZoneInfo
 
-from river import compose, forest, linear_model, metrics, preprocessing, tree, utils
+from river import forest, linear_model, metrics, optim, preprocessing, tree, utils
 
 from .weather import parse
 
@@ -67,7 +67,7 @@ class Goal:
         return v > self.above if self.yes_no else v
 
     # --- the learner --------------------------------------------------------
-    def new_state(self):
+    def new_model(self):
         kind = self.cfg.get("model", "linear")
         if self.yes_no:
             model = {
@@ -75,17 +75,26 @@ class Goal:
                 "tree": lambda: tree.HoeffdingAdaptiveTreeClassifier(seed=42),
                 "forest": lambda: forest.ARFClassifier(n_models=5, seed=42),
             }[kind]()
-            m = lambda: utils.Rolling(metrics.Accuracy, window_size=WEEK)
         else:
             model = {
-                "linear": lambda: preprocessing.StandardScaler() | linear_model.LinearRegression(),
+                # Huber loss + small steps: plain SGD blows up on real weather
+                "linear": lambda: preprocessing.StandardScaler() | linear_model.LinearRegression(
+                    optimizer=optim.SGD(0.01), loss=optim.losses.Huber(epsilon=2)),
                 "tree": lambda: preprocessing.StandardScaler() | tree.HoeffdingAdaptiveTreeRegressor(seed=42),
                 "forest": lambda: forest.ARFRegressor(n_models=5, seed=42),
             }[kind]()
-            m = lambda: utils.Rolling(metrics.MAE, window_size=WEEK)
-        return {"model": model, "model_score": m(), "base_score": m(),
+        return model
+
+    def new_state(self):
+        metric = metrics.Accuracy if self.yes_no else metrics.MAE
+        m = lambda: utils.Rolling(metric, window_size=WEEK)
+        return {"model": self.new_model(), "model_score": m(), "base_score": m(),
                 "all_time": metrics.Accuracy() if self.yes_no else metrics.MAE(),
-                "learned": 0, "last": None, "model_kind": kind}
+                "learned": 0, "last": None, "model_id": self.model_id()}
+
+    def model_id(self):
+        """Changes whenever the goal or its model settings change -> retrain."""
+        return repr(self.new_model()) + repr(sorted(self.cfg.items()))
 
     def predict(self, state, x, base):
         p = state["model"].predict_one(x)

@@ -86,3 +86,28 @@ def test_gap_stops_and_retries(tmp_path, monkeypatch):
     assert weather.load(run.DATA)[-1]["time"] == "2026-11-20T04:00"
     run.main(now=FAKE_NOW, get=fake_get)  # data shows up later: carries on
     assert weather.load(run.DATA)[-1]["time"] == "2026-11-26T17:00"
+
+
+def test_models_beat_dumb_guess_on_real_data():
+    """Uses the real Gorham history in the repo (skipped before the first run)."""
+    import pytest, yaml
+    from lab.goals import HISTORY, load_goals
+    path = os.path.join(REPO, "data", "weather.csv")
+    if not os.path.exists(path):
+        pytest.skip("no real data yet")
+    rows = weather.load(path)[:3000]
+    goals = load_goals(yaml.safe_load(open(os.path.join(REPO, "goals.yaml"))))
+    g = next(g for g in goals if g.name == "temp_next_hour")
+    st = g.new_state()
+    for i in range(HISTORY, len(rows) - g.h):
+        g.learn(st, rows, i)
+    assert st["model_score"].get() < st["base_score"].get()
+
+
+def test_model_id_is_stable():
+    import yaml
+    from lab.goals import load_goals
+    cfg = yaml.safe_load(open(os.path.join(REPO, "goals.yaml")))
+    a, b = load_goals(cfg), load_goals(cfg)
+    assert [g.model_id() for g in a] == [g.model_id() for g in b]
+    assert "0x" not in a[0].model_id()

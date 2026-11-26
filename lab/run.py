@@ -27,9 +27,9 @@ def load_state(goal):
     if os.path.exists(path):
         with open(path, "rb") as f:
             st = pickle.load(f)
-        if st.get("model_kind") == goal.cfg.get("model", "linear"):
+        if st.get("model_id") == goal.model_id():
             return st
-        print(f"{goal.name}: model changed, starting over")
+        print(f"{goal.name}: goal or model changed, retraining from all history")
     return goal.new_state()
 
 
