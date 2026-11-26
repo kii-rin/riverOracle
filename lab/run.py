@@ -13,7 +13,7 @@ import yaml
 
 from . import weather
 from .goals import HISTORY, load_goals
-from .report import write_report
+from .report import write_report, write_results
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "weather.csv")
@@ -104,6 +104,7 @@ def main(now=None, get=None):
         print(f"{g.name}: learned {n} new examples ({st['learned']} total) -> forecast {guess}")
     log = update_predictions(goals, rows, fresh, now)
     write_report(ROOT, cfg, goals, {g.name: load_state(g) for g in goals}, rows, log)
+    write_results(ROOT, cfg, goals, log)
     return 0
 
 

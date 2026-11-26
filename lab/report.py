@@ -62,3 +62,62 @@ def write_report(root, cfg, goals, states, rows, log):
     a, b = text.index(START) + len(START), text.index(END)
     with open(path, "w") as fh:
         fh.write(text[:a] + "\n" + "\n".join(lines) + "\n" + text[b:])
+
+
+def _judge(g, p):
+    """(robot result, dumb result, winner) for one checked forecast."""
+    if g.yes_no:
+        truth = p["actual"] in (True, "True")
+        r = (p["guess"] in (True, "True")) == truth
+        d = (p["baseline"] in (True, "True")) == truth
+        return ("✅ right" if r else "❌ wrong"), ("✅ right" if d else "❌ wrong"), \
+            ("tie" if r == d else "🤖" if r else "🪨")
+    a = float(p["actual"])
+    r, d = abs(float(p["guess"]) - a), abs(float(p["baseline"]) - a)
+    win = "tie" if abs(r - d) < 0.05 else "🤖" if r < d else "🪨"
+    return f"off {r:.1f}", f"off {d:.1f}", win
+
+
+def write_results(root, cfg, goals, log):
+    """RESULTS.md: a plain diary of every checked forecast, newest first."""
+    tz = ZoneInfo(cfg["location"].get("timezone", "UTC"))
+    by = {g.name: g for g in goals}
+    done = [p for p in log if p["actual"] != "" and p["goal"] in by]
+    days = {}
+    for p in done:
+        days.setdefault(parse(p["made_at"]).astimezone(tz).date(), []).append(p)
+
+    out = ["# Results diary", "",
+           "Every forecast the robot made, once the answer was known. Newest first.",
+           "",
+           "- **For** = the time being predicted. **Really** = what actually happened",
+           "- **Robot** = RiverOracle, **Dumb** = the \"same as now\" guess",
+           "- **off 2.1** = missed by 2.1 (°F or mph). Smaller is better.",
+           "- 🤖 = robot was closer, 🪨 = dumb guess was closer",
+           ""]
+    if not done:
+        out.append("_Nothing checked yet. The first answers arrive within an hour._")
+    for day in sorted(days, reverse=True):
+        ps = days[day]
+        wins = [_judge(by[p["goal"]], p)[2] for p in ps]
+        out += [f"## {day.strftime('%A %b %-d')}",
+                "",
+                f"**Robot won {wins.count('🤖')}, dumb guess won {wins.count('🪨')}, "
+                f"ties {wins.count('tie')}**",
+                ""]
+        for g in goals:
+            gp = sorted((p for p in ps if p["goal"] == g.name),
+                        key=lambda p: p["made_at"], reverse=True)
+            if not gp:
+                continue
+            out += [f"### {g.what}", "",
+                    "| For | Robot said | Dumb said | Really | Robot | Dumb | Winner |",
+                    "|---|---|---|---|---|---|---|"]
+            for p in gp:
+                r, d, w = _judge(g, p)
+                when = parse(p["for_time"]).astimezone(tz).strftime("%-I %p")
+                out.append(f"| {when} | {_show(g, p['guess'])} | {_show(g, p['baseline'])} | "
+                           f"**{_show(g, p['actual'])}** | {r} | {d} | {w} |")
+            out.append("")
+    with open(os.path.join(root, "RESULTS.md"), "w") as fh:
+        fh.write("\n".join(out) + "\n")

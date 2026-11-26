@@ -10,6 +10,8 @@ That's harder than it sounds.
 
 ## Scoreboard
 
+📒 **[RESULTS.md](RESULTS.md)** — every forecast vs. what really happened, day by day.
+
 <!-- status:start -->
 ### Gorham, KS — updated Thu Nov 26, 4 PM
 
