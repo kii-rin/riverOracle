@@ -23,6 +23,19 @@ Now: **48°F**, wind 3 mph, gusts 7 mph, clouds 2%. History: 8,783 hours.
 | Temperature this time tomorrow (°F) | **51.3** | 48.1 | off by 6.5 | off by 6.3 | 🪨 not yet |
 | Strongest wind gust in next 3 hours (mph) | **3.3** | 9.2 | off by 2.3 | off by 2.8 | 🤖 yes |
 | Any rain/snow in next 6 hours? | **no** | no | 92% right | 93% right | 🪨 not yet |
+
+**Recent checked forecasts**
+
+| Made | Goal | Robot | Dumb | Actual |
+|---|---|---|---|---|
+| Thu Nov 26, 3 PM | temp_next_hour | 47.8 | 48.6 | 48.1 |
+| Thu Nov 26, 2 PM | temp_next_hour | 47.0 | 47.6 | 48.6 |
+| Thu Nov 26, 1 PM | temp_next_hour | 47.0 | 46.7 | 47.6 |
+| Thu Nov 26, 1 PM | gust_next_3h | 11.2 | 13.6 | 9.2 |
+| Thu Nov 26, 12 PM | temp_next_hour | 47.8 | 44.8 | 46.7 |
+| Thu Nov 26, 12 PM | gust_next_3h | 11.2 | 13.6 | 9.2 |
+| Thu Nov 26, 11 AM | temp_next_hour | 45.0 | 40.1 | 44.8 |
+| Thu Nov 26, 11 AM | gust_next_3h | 15.9 | 13.6 | 11.6 |
 <!-- status:end -->
 
 ## How it works
