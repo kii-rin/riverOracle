@@ -1,15 +1,26 @@
 # 🌾 Gorham, KS · Thu 4 PM · 48°F
 
-| Forecast | Expected | Avg miss (robot / dumb) |
-|---|---|---|
-| 🌡️ Temp 5PM | **46°F** | 1.0 / 2.1 🤖 |
-| 🌡️ Temp Fri 4PM | **51°F** | 5.3 / 3.9 🪨 |
-| 💨 Top gust by 7PM | **3 mph** | 2.6 / 3.2 🤖 |
-| 🌧️ Rain/snow by 10PM | **No** | 24/24 / 24/24 right 🤝 |
+**🔮 Robot's guesses**
 
-<sub>Avg miss over the last 24 checks. Dumb = "same as now". 🤖 robot wins · 🪨 dumb wins · 🤝 tie</sub>
+| | Guess |
+|---|---|
+| 🌡️ Temp 5PM | **46°F** |
+| 🌡️ Temp Fri 4PM | **51°F** |
+| 💨 Top gust by 7PM | **3 mph** |
+| 🌧️ Rain/snow by 10PM | **No** |
 
-**Temp: 🔵 expected vs 🟠 real**
+**✅ Latest guesses vs real**
+
+| | Guessed | Real | Miss |
+|---|---|---|---|
+| 🌡️ Temp 4PM | 48°F | **48°F** | 0.3 |
+| 🌡️ Temp Thu 4PM | 42°F | **48°F** | 5.6 |
+| 💨 Top gust by 4PM | 11 mph | **9 mph** | 2.0 |
+| 🌧️ Rain/snow by 4PM | No | **No** | ✅ |
+
+<sub>Last 24 guesses: Temp 1h ahead: off 1.0°F · Temp 24h ahead: off 5.3°F · Top gust 3h ahead: off 2.6 mph · Rain/snow 24/24 right</sub>
+
+**🌡️ Temp each hour: 🔵 guessed vs 🟠 real**
 
 ```mermaid
 ---
@@ -25,7 +36,7 @@ xychart-beta
   line [36.1, 34.5, 31.9, 29.6, 28.5, 26.7, 25.1, 24.0, 23.5, 22.4, 22.1, 21.2, 20.6, 20.3, 20.3, 19.7, 25.8, 33.5, 40.1, 44.8, 46.7, 47.6, 48.6, 48.1]
 ```
 
-| Time | Expected | Real | Miss |
+| Time | Guessed | Real | Miss |
 |---|---|---|---|
 | 4 PM | 48°F | **48°F** | 0.3 |
 | 3 PM | 47°F | **49°F** | 1.6 |
